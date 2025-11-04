@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Колесо фортуны BMW — SVG 2D</title>
+  <meta name="description" content="Колесо фортуны BMW: 4 сектора, вращение 5 секунд, пуш с результатом. Текст по дуге, стрелка внутрь." />
+  <style>
+    :root{
+      --blue-dark:#0f1a2e;
+      --blue-light:#cfe8ff;
+      --rim:#0b1222;
+      --accent:#00d4ff;
+      --text:#09daff;
+      --text-red:#ff0000;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:#0a0f1c;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      place-items:center;
+      overflow:hidden;
+    }
+
+    .bg{position:fixed; inset:0; background:url('https://images.netdirector.co.uk/gforces-auto/image/upload/q_auto,c_fill,f_auto,fl_lossy,w_1920,h_1080/auto-client/c4a22bc973bb1a03820b889d9e7f6d63/1.jpg') center/cover no-repeat; z-index:-2}
+    .bg::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.38), rgba(0,0,0,.68));}
+
+    header{text-align:center; padding:10px 16px 0}
+    h1{margin:0; font-size:clamp(22px,3.8vw,32px); text-shadow:0 2px 10px rgba(0,0,0,.5)}
+
+    .stage{width:100%; display:grid; place-items:center; padding:8px 12px}
+
+    .wheel-wrap{position:relative; width:min(78vw,72vh); aspect-ratio:1/1; filter:drop-shadow(0 20px 38px rgba(0,0,0,.45));}
+
+    .pointer{position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:16px solid transparent; border-right:16px solid transparent; border-top:26px solid var(--accent); z-index:5; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));}
+
+    .wheel{position:relative; width:100%; height:100%; border-radius:50%; border:12px solid var(--rim); background:#0b1222; overflow:hidden; transition:transform 5s cubic-bezier(.17,.67,.16,1.01); will-change:transform;}
+
+    .hub{position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%); width:38%; aspect-ratio:1/1; border-radius:50%; background:radial-gradient(circle at 30% 30%, #1c2336, #0b0f18 60%); border:8px solid #0b0f18; display:grid; place-items:center; box-shadow:inset 0 0 36px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.55); pointer-events:none; z-index:10;}
+    .hub img{width:80%; height:80%; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.4)); pointer-events:none;}
+
+    .controls{display:grid; place-items:center; padding:6px 16px 14px}
+    .spin-btn{appearance:none; border:none; cursor:pointer; padding:12px 22px; font-size:clamp(15px,2.2vw,17px); font-weight:800; text-transform:uppercase; color:#00111a; background:linear-gradient(180deg,#7ee9ff,#0fd8ff 60%,#00c3ff); border-radius:999px; box-shadow:0 8px 24px rgba(0,212,255,.45), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .08s ease, box-shadow .2s ease, filter .2s ease;}
+    .spin-btn:hover{filter:brightness(1.06)}
+    .spin-btn:active{transform:translateY(1px)}
+    .spin-btn[disabled]{opacity:.6; cursor:not-allowed}
+
+    .push{position:fixed; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.55); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .35s ease; z-index:50;}
+    .push.show{opacity:1; pointer-events:auto}
+    .push-card{background:rgba(10,16,28,.95); color:#eaf7ff; border:1px solid rgba(255,255,255,.08); padding:18px 22px; border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.5); font-weight:800; font-size:clamp(18px,2.8vw,22px);}
+
+    @media(max-width:480px){.wheel-wrap{width:min(92vw,64vh)}}
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"></div>
+  <header><h1>Колесо фортуны BMW</h1></header>
+  <section class="stage" aria-live="polite">
+    <div class="wheel-wrap">
+      <div class="pointer" aria-hidden="true"></div>
+      <div id="wheel" class="wheel" aria-label="Колесо с 4 сегментами">
+        <svg viewBox="0 0 1000 1000" width="100%" height="100%" role="img" aria-label="Колесо фортуны BMW">
+          <path d="M500,500 L500,20 A480,480 0 0,1 943,500 Z" fill="var(--blue-dark)" />
+          <path d="M500,500 L943,500 A480,480 0 0,1 500,980 Z" fill="var(--blue-light)" />
+          <path d="M500,500 L500,980 A480,480 0 0,1 57,500 Z" fill="var(--blue-dark)" />
+          <path d="M500,500 L57,500 A480,480 0 0,1 500,20 Z" fill="var(--blue-light)" />
+          <g opacity=".18" stroke="#fff" stroke-width="2">
+            <line x1="500" y1="20" x2="500" y2="980" />
+            <line x1="20" y1="500" x2="980" y2="500" />
+          </g>
+          <defs>
+            <path id="arc1" d="M 500,120 A 380,380 0 0 1 880,500" />
+            <path id="arc2" d="M 880,500 A 380,380 0 0 1 500,880" />
+            <path id="arc3" d="M 500,880 A 380,380 0 0 1 120,500" />
+            <path id="arc4" d="M 120,500 A 380,380 0 0 1 500,120" />
+          </defs>
+          <g font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial" font-weight="900" font-size="70" fill="var(--text-red)" text-anchor="middle">
+            <text><textPath href="#arc1" startOffset="50%">Пизда мотору</textPath></text>
+            <text><textPath href="#arc2" startOffset="50%">Пизда коробке</textPath></text>
+            <text><textPath href="#arc3" startOffset="50%">Пизда подвеске</textPath></text>
+            <text><textPath href="#arc4" startOffset="50%">Пизда насосу</textPath></text>
+          </g>
+        </svg>
+      </div>
+      <!-- Центр с логотипом (не вращается) -->
+      <div class="hub" aria-hidden="true">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/960px-BMW.svg.png" alt="BMW logo" />
+      </div>
+    </div>
+  </section>
+  <div class="controls">
+    <button id="spinBtn" class="spin-btn" type="button">Вращать</button>
+  </div>
+  <div id="push" class="push" role="alert" aria-live="assertive"><div id="pushCard" class="push-card">Выпало: —</div></div>
+<script>
+(function(){
+  const spinBtn = document.getElementById('spinBtn');
+  const wheel = document.getElementById('wheel');
+  const push = document.getElementById('push');
+  const pushCard = document.getElementById('pushCard');
+
+  // Порядок секторів по колу з урахуванням, що стрілка вгорі (12 година)
+  const sectors = [
+    'Пизда насосу',    // верхній сектор (0–90°)
+    'Пизда мотору',    // правий (90–180°)
+    'Пизда коробке',   // нижній (180–270°)
+    'Пизда подвеске'   // лівий (270–360°)
+  ];
+
+  // Центри секторів (у градусах від 0° — верх)
+  const centers = [45, 135, 225, 315];
+
+  let spinning = false;
+  let baseRotation = 0;
+
+  function showPush(text) {
+    pushCard.textContent = 'Випало: ' + text;
+    push.classList.add('show');
+    clearTimeout(showPush._t);
+    showPush._t = setTimeout(() => {
+      push.classList.remove('show');
+    }, 2200);
+  }
+
+  function spin() {
+    if (spinning) return;
+    spinning = true;
+    spinBtn.disabled = true;
+
+    // випадковий сектор 0–3
+    const targetIndex = Math.floor(Math.random() * 4);
+    const fullSpins = 6 + Math.floor(Math.random() * 3);
+    const targetDeg = fullSpins * 360 + centers[targetIndex];
+    baseRotation += targetDeg;
+    wheel.style.transform = `rotate(${baseRotation}deg)`;
+
+    setTimeout(() => {
+      spinning = false;
+      spinBtn.disabled = false;
+      showPush(sectors[targetIndex]);
+    }, 5050);
+  }
+
+  spinBtn.addEventListener('click', spin);
+  spinBtn.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      spin();
+    }
+  });
+})();
+</script>
+</body>
+</html>
